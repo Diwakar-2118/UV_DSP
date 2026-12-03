@@ -20,6 +20,7 @@ const Tracker = lazy(() => import('./pages/Tracker'));
 const Roadmap = lazy(() => import('./pages/Roadmap'));
 const Profile = lazy(() => import('./pages/Profile'));
 const SettingsPage = lazy(() => import('./pages/Settings'));
+const SqlPlayground = lazy(() => import('./pages/SqlPlayground'));
 
 function Protected() {
   const { user, loading } = useAuth();
@@ -50,6 +51,7 @@ createRoot(document.getElementById('root')!).render(
                   <Route path="alerts" element={<Alerts />} />
                   <Route path="matching" element={<Matching />} />
                   <Route path="prep" element={<Prep />} />
+                  <Route path="prep/sql-playground" element={<SqlPlayground />} />
                   <Route path="mock-interview" element={<MockInterview />} />
                   <Route path="mock-interview/:id" element={<MockInterview />} />
                   <Route path="companies" element={<Companies />} />

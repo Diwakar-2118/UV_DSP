@@ -2,16 +2,19 @@ import type { Db } from '../db/index.js';
 import { PREP_TOPICS, type Category } from '../data/prepTopics.js';
 import { topicPerformance } from './interviews.js';
 
-const STUDY_CATEGORIES: Category[] = ['Manual Testing', 'API Testing', 'SQL', 'Fintech & Payments', 'Automation Testing', 'Performance Testing'];
+const STUDY_CATEGORIES: Category[] = ['Manual Testing', 'API Testing', 'SQL', 'Fintech & Payments', 'POS Device Testing', 'Automation Testing', 'Performance Testing'];
 
 const TASK_VERB: Record<string, (topic: string) => string> = {
   'Manual Testing': (t) => `Revise ${t}; write 5 test scenarios for a payment checkout using it`,
   'API Testing': (t) => `Study ${t}; practise in Postman against a public API and note 3 negative cases`,
-  SQL: (t) => `Practise ${t}: solve 5 queries on a transactions/orders table`,
+  SQL: (t) => `SQL tutorial – ${t}: read the lesson, then solve its practice tasks in the SQL Playground`,
   'Fintech & Payments': (t) => `Learn ${t}; explain it aloud in 2 minutes with a real transaction example`,
   'Automation Testing': (t) => `Hands-on ${t}: automate one flow and push to Git`,
   'Performance Testing': (t) => `JMeter prep – ${t}: build or review a test plan and interpret results`,
+  'POS Device Testing': (t) => `POS testing – ${t}: study the notes and write 5 test cases (positive, negative, interruption)`,
 };
+/** Task text for a category; falls back to a generic task so a new category can never break plan generation. */
+const taskFor = (c: string, topic: string) => (TASK_VERB[c] ?? ((t: string) => `Study ${t} and answer its practice questions`))(topic);
 
 export async function generatePlan(db: Db, userId: string, opts: { days: number; dailyGoalMinutes: number; startDate?: string }) {
   const perf = await topicPerformance(db, userId);
@@ -65,7 +68,7 @@ export async function generatePlan(db: Db, userId: string, opts: { days: number;
         const topic = nextTopic(c);
         await t.query(
           `INSERT INTO study_progress (plan_id, user_id, day_number, plan_date, category, topic, task, minutes) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
-          [plan.id, userId, d, iso, c, topic, TASK_VERB[c](topic), per],
+          [plan.id, userId, d, iso, c, topic, taskFor(c, topic), per],
         );
       }
       if (isMockDay) {

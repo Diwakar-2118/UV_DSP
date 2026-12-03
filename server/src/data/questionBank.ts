@@ -3,6 +3,7 @@
 // (case-insensitive substring), so keywords are lowercase stems and common synonyms.
 
 import type { Category } from './prepTopics.js';
+import { TUTORIAL_QUESTIONS } from './questionBankTutorials.js';
 
 export interface KeyPoint {
   point: string;
@@ -24,7 +25,7 @@ export interface BankQuestion {
 
 const kp = (point: string, ...keywords: string[]): KeyPoint => ({ point, keywords });
 
-export const QUESTION_BANK: BankQuestion[] = [
+const CORE_QUESTIONS: BankQuestion[] = [
   // ---------------------------------------------------------------- Manual Testing
   {
     id: 'man-001',
@@ -1713,3 +1714,6 @@ export const QUESTION_BANK: BankQuestion[] = [
     ],
   },
 ];
+
+/** All curated questions: core bank plus the SQL tutorial and POS device testing sets. */
+export const QUESTION_BANK: BankQuestion[] = [...CORE_QUESTIONS, ...TUTORIAL_QUESTIONS];

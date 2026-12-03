@@ -72,7 +72,7 @@ export async function companyPrep(db: Db, userId: string, nameOrKey: string) {
     try {
       const r = await chatJson<{ overview: string; likely_skills: string[]; focus_categories: string[]; practice_questions: string[] }>(
         'You help QA engineers prepare for interviews. Only state broadly known public facts about a company; if unsure, say the information is not available. Never claim to know the company\'s actual interview questions.',
-        `Company: "${name}". Return JSON {"overview": string (1-2 sentences, or "Not enough public information" if unknown), "likely_skills": string[] (max 6), "focus_categories": string[] from [Manual Testing, API Testing, SQL, Automation Testing, Performance Testing, Fintech & Payments], "practice_questions": string[] (6 practice QA interview questions suited to this company's domain)}`,
+        `Company: "${name}". Return JSON {"overview": string (1-2 sentences, or "Not enough public information" if unknown), "likely_skills": string[] (max 6), "focus_categories": string[] from [Manual Testing, API Testing, SQL, Automation Testing, Performance Testing, Fintech & Payments, POS Device Testing], "practice_questions": string[] (6 practice QA interview questions suited to this company's domain)}`,
         { maxTokens: 900 },
       );
       profile = { ...profile, overview: `${r.overview} (AI-generated summary – verify on the official website.)`, skills: r.likely_skills?.slice(0, 6) ?? profile.skills, focusCategories: r.focus_categories?.length ? r.focus_categories : profile.focusCategories };

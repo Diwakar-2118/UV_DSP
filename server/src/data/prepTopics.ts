@@ -1,4 +1,6 @@
 // Curated study notes for QA engineers (3-5 yrs) preparing for fintech / payments interviews.
+import { POS_TESTING } from './posTesting.js';
+import { SQL_TUTORIAL } from './sqlTutorial.js';
 
 export const CATEGORIES = [
   'Manual Testing',
@@ -7,6 +9,7 @@ export const CATEGORIES = [
   'Automation Testing',
   'Performance Testing',
   'Fintech & Payments',
+  'POS Device Testing',
   'HR',
 ] as const;
 
@@ -17,6 +20,10 @@ export interface PrepTopic {
   summary: string;
   keyConcepts: string[];
   example?: string;
+  /** Lesson number when the category is a step-by-step tutorial (SQL). */
+  lesson?: number;
+  /** Exercises to try in the SQL playground. */
+  practice?: string[];
 }
 
 export const PREP_TOPICS: Record<Category, PrepTopic[]> = {
@@ -398,101 +405,8 @@ expect((await res.json()).status).toBe('created');`,
     },
   ],
 
-  SQL: [
-    {
-      topic: 'SELECT',
-      summary:
-        'SELECT retrieves columns from one or more tables. Testers use it to validate that UI/API actions are persisted correctly. Use specific columns instead of SELECT * in validations, DISTINCT to remove duplicates, aliases for readability and LIMIT/TOP to restrict rows.',
-      keyConcepts: ['SELECT columns FROM table', 'DISTINCT', 'Column and table aliases', 'LIMIT / TOP', 'Logical order: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY'],
-      example: `SELECT txn_id, amount, status
-FROM transactions
-WHERE merchant_id = 'M1001'
-LIMIT 10;`,
-    },
-    {
-      topic: 'WHERE',
-      summary:
-        'WHERE filters rows before grouping. It supports comparison operators, AND/OR/NOT, IN, BETWEEN (inclusive), LIKE with % and _ wildcards, and IS NULL / IS NOT NULL. Note that "= NULL" never matches; you must use IS NULL.',
-      keyConcepts: ['Comparison and logical operators', 'IN and BETWEEN (inclusive)', 'LIKE with % and _', 'IS NULL, not = NULL', 'WHERE filters rows, HAVING filters groups'],
-      example: `SELECT * FROM transactions
-WHERE status IN ('FAILED', 'PENDING')
-  AND created_at BETWEEN '2025-01-01' AND '2025-01-31'
-  AND rrn IS NULL;`,
-    },
-    {
-      topic: 'ORDER BY',
-      summary:
-        'ORDER BY sorts the result set by one or more columns, ascending by default or DESC. It is evaluated after SELECT, so it can use column aliases. NULL ordering differs by database (e.g. NULLs last in ascending order in PostgreSQL and Oracle, first in MySQL and SQL Server).',
-      keyConcepts: ['ASC default, DESC', 'Multiple sort columns', 'Can use aliases', 'NULL ordering is DB-specific', 'Combine with LIMIT for top-N'],
-      example: `SELECT merchant_id, amount FROM transactions
-ORDER BY amount DESC, created_at ASC
-LIMIT 5;`,
-    },
-    {
-      topic: 'GROUP BY',
-      summary:
-        'GROUP BY collapses rows with the same values into groups so aggregate functions can be applied per group. Every non-aggregated column in SELECT must appear in GROUP BY (in standard SQL). HAVING filters groups after aggregation.',
-      keyConcepts: ['Groups rows by column values', 'Used with aggregates', 'Non-aggregated columns must be grouped', 'HAVING filters aggregated groups', 'WHERE runs before GROUP BY'],
-      example: `SELECT merchant_id, COUNT(*) AS txn_count, SUM(amount) AS total
-FROM transactions
-WHERE status = 'SUCCESS'
-GROUP BY merchant_id
-HAVING SUM(amount) > 100000;`,
-    },
-    {
-      topic: 'JOINS',
-      summary:
-        'INNER JOIN returns only matching rows from both tables. LEFT JOIN returns all rows from the left table plus matching right rows, with NULLs where there is no match. RIGHT JOIN is the mirror, FULL OUTER JOIN returns all rows from both, CROSS JOIN is a Cartesian product and SELF JOIN joins a table to itself. LEFT JOIN ... WHERE right.key IS NULL is the classic pattern to find missing records.',
-      keyConcepts: ['INNER: matches only', 'LEFT: all left rows, NULLs for no match', 'RIGHT and FULL OUTER', 'CROSS and SELF join', 'LEFT JOIN + IS NULL finds missing rows', 'Filter in ON vs WHERE changes LEFT JOIN results'],
-      example: `-- Authorized transactions with no clearing record
-SELECT a.txn_id, a.amount
-FROM authorizations a
-LEFT JOIN clearing c ON c.txn_id = a.txn_id
-WHERE c.txn_id IS NULL;`,
-    },
-    {
-      topic: 'Subqueries',
-      summary:
-        'A subquery is a query nested inside another. It can be scalar (returns one value), row/table (used with IN, EXISTS or in FROM as a derived table) or correlated (references the outer query and runs per outer row). EXISTS is often clearer than IN for existence checks, and NOT IN behaves unexpectedly if the subquery returns NULL.',
-      keyConcepts: ['Scalar subquery', 'IN / EXISTS subqueries', 'Derived tables in FROM', 'Correlated subqueries', 'NOT IN with NULLs returns no rows', 'Often replaceable by JOIN or CTE'],
-      example: `SELECT * FROM transactions t
-WHERE amount > (SELECT AVG(amount) FROM transactions WHERE merchant_id = t.merchant_id);`,
-    },
-    {
-      topic: 'Aggregate Functions',
-      summary:
-        'Aggregate functions compute a single value over a set of rows: COUNT, SUM, AVG, MIN, MAX. COUNT(*) counts all rows while COUNT(column) ignores NULLs; SUM/AVG also ignore NULLs. They are used with GROUP BY for per-group results and with HAVING for group filters.',
-      keyConcepts: ['COUNT, SUM, AVG, MIN, MAX', 'COUNT(*) vs COUNT(col)', 'Aggregates ignore NULLs (except COUNT(*))', 'COUNT(DISTINCT col)', 'Used with GROUP BY / HAVING'],
-      example: `SELECT COUNT(*) total, COUNT(rrn) with_rrn, SUM(amount) gross, AVG(amount) avg_ticket
-FROM transactions WHERE txn_date = '2025-03-01';`,
-    },
-    {
-      topic: 'Data Validation',
-      summary:
-        'Testers use SQL to validate that data written by the application is complete, accurate and consistent: correct values after a UI/API action, referential integrity, totals matching between source and target (e.g. transactions vs settlement), no orphan or NULL mandatory fields, and correct status transitions.',
-      keyConcepts: ['Verify values after UI/API action', 'Source vs target count and sum checks', 'Orphan records via LEFT JOIN', 'NULL checks on mandatory columns', 'Status consistency across tables'],
-      example: `SELECT s.batch_id, s.net_amount, SUM(t.amount - t.mdr - t.gst) AS calc_net
-FROM settlements s JOIN transactions t ON t.settlement_batch_id = s.batch_id
-GROUP BY s.batch_id, s.net_amount
-HAVING s.net_amount <> SUM(t.amount - t.mdr - t.gst);`,
-    },
-    {
-      topic: 'Duplicate Records',
-      summary:
-        'Duplicates are found by grouping on the business key and filtering HAVING COUNT(*) > 1. To see all duplicate rows or delete extras, use ROW_NUMBER() OVER (PARTITION BY key ORDER BY ...) and keep row 1. In payments, duplicates on RRN, order id or UTR can mean double debits or double settlements.',
-      keyConcepts: ['GROUP BY key HAVING COUNT(*) > 1', 'ROW_NUMBER() OVER (PARTITION BY ...)', 'Keep first, delete others', 'Define the business key correctly', 'Unique constraints prevent duplicates'],
-      example: `SELECT rrn, COUNT(*) FROM transactions
-GROUP BY rrn HAVING COUNT(*) > 1;`,
-    },
-    {
-      topic: 'Real-time SQL Questions',
-      summary:
-        'Common interview queries: second highest value, Nth highest with DENSE_RANK, duplicates, records in one table but not another, daily totals, top-N per group, and running totals with window functions. Be ready to explain edge cases like ties, NULLs and performance (indexes on join/filter columns).',
-      keyConcepts: ['Second / Nth highest', 'DENSE_RANK vs RANK vs ROW_NUMBER', 'Top-N per group', 'Missing records between tables', 'Running totals with SUM() OVER', 'Handle ties and NULLs'],
-      example: `SELECT MAX(amount) FROM transactions
-WHERE amount < (SELECT MAX(amount) FROM transactions);`,
-    },
-  ],
+  // Step-by-step SQL tutorial on a sample payments database (see sqlTutorial.ts).
+  SQL: SQL_TUTORIAL,
 
   'Automation Testing': [
     {
@@ -836,6 +750,8 @@ FROM auth_log a FULL OUTER JOIN clearing c ON c.rrn = a.rrn
 WHERE a.rrn IS NULL OR c.rrn IS NULL OR a.amount <> c.amount;`,
     },
   ],
+
+  'POS Device Testing': POS_TESTING,
 
   HR: [
     {
