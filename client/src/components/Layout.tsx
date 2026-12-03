@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import clsx from 'clsx';
 import {
-  Bell, BookOpen, Briefcase, Building2, ChevronDown, FileText, LayoutDashboard, LogOut, Map, Menu, MessagesSquare, Moon, Search, Settings, Sparkles, Sun, Target, User, X,
+  Bell, BookOpen, Briefcase, Building2, ChevronDown, FileText, LayoutDashboard, LogOut, Map, Menu, MessagesSquare, Moon, Search, Settings, Sparkles, Sun, Target, TrendingUp, User, X,
 } from 'lucide-react';
 import { useAuth, useTheme } from '../lib/context';
 import { api } from '../lib/api';
+import Footer from './Footer';
 
 /** Fired whenever notifications change so the header badge stays in sync. */
 export const NOTIFICATIONS_CHANGED = 'cp:notifications-changed';
@@ -16,6 +17,7 @@ export const NAV = [
   { to: '/jobs', label: 'Find Jobs', icon: Search },
   { to: '/alerts', label: 'Daily Job Alerts', icon: Bell },
   { to: '/matching', label: 'AI Job Matching', icon: Target },
+  { to: '/market', label: 'Job Market Insights', icon: TrendingUp },
   { to: '/prep', label: 'Interview Preparation', icon: BookOpen },
   { to: '/mock-interview', label: 'AI Mock Interview', icon: MessagesSquare },
   { to: '/companies', label: 'Company Interview Questions', icon: Building2 },
@@ -70,7 +72,9 @@ function UserMenu({ initials, name, email, onLogout }: { initials: string; name:
   const ref = useRef<HTMLDivElement>(null);
   const loc = useLocation();
 
-  useEffect(() => setOpen(false), [loc.pathname]);
+  useEffect(() => {
+    setOpen(false);
+  }, [loc.pathname]);
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
@@ -142,6 +146,11 @@ export default function Layout() {
     };
   }, [loc.pathname]);
 
+  // New page (e.g. a footer link): start at the top.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [loc.pathname]);
+
   const initials = (user?.profile.fullName || user?.email || '?').split(/\s+/).map((s) => s[0]).slice(0, 2).join('').toUpperCase();
   const current = NAV.find((n) => (n.to === '/' ? loc.pathname === '/' : loc.pathname.startsWith(n.to)));
 
@@ -199,6 +208,7 @@ export default function Layout() {
             <Outlet />
           </div>
         </main>
+        <Footer />
       </div>
     </div>
   );

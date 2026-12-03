@@ -8,6 +8,7 @@ import { buildSearchLinks } from '../sources/adapters.js';
 import { getJob, ingestJobs, searchJobs } from '../services/jobs.js';
 import { ALL_IT } from '../lib/roleFamilies.js';
 import { discoverJobs } from '../services/discovery.js';
+import { EXPERIENCE_BANDS, getMarket, MARKET_LOCATIONS, MARKET_ROLES, type BandId } from '../services/market.js';
 import { runCollectionCycle } from '../services/scheduler.js';
 
 const router = Router();
@@ -103,6 +104,22 @@ router.post(
     if (!stats.relevant) throw new HttpError(422, 'Only IT roles can be added – the title should name an IT job (e.g. Software Engineer, QA Engineer, Data Analyst, DevOps Engineer).');
     if (!stats.inserted) throw new HttpError(409, 'This job is already in your list.');
     res.status(201).json({ id: stats.insertedIds[0] });
+  }),
+);
+
+/** Job-market insights for a role family, location and experience band (from collected jobs only). */
+router.get(
+  '/market',
+  asyncH(async (req, res) => {
+    const p = parse(
+      z.object({
+        role: z.enum(MARKET_ROLES).default('QA & Testing'),
+        location: z.enum(MARKET_LOCATIONS).default('Bengaluru'),
+        band: z.enum(EXPERIENCE_BANDS.map((b) => b.id) as [BandId, ...BandId[]]).default('3-5'),
+      }),
+      req.query,
+    );
+    res.json(await getMarket(await getDb(), p));
   }),
 );
 

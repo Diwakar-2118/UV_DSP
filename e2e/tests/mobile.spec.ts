@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { registerViaApi } from './helpers';
 
-const PAGES = ['/', '/jobs', '/alerts', '/matching', '/prep', '/mock-interview', '/companies', '/resume', '/tracker', '/roadmap', '/profile', '/settings'];
+const PAGES = ['/', '/jobs', '/alerts', '/matching', '/market', '/prep', '/prep/sql-playground', '/info/privacy', '/mock-interview', '/companies', '/resume', '/tracker', '/roadmap', '/profile', '/settings'];
 
 test.describe('Mobile responsiveness', () => {
   test('every page fits the viewport without horizontal scrolling', async ({ page }) => {
@@ -18,7 +18,7 @@ test.describe('Mobile responsiveness', () => {
     await registerViaApi(page);
     await page.goto('/');
     await page.getByTestId('mobile-menu').click();
-    await page.getByRole('link', { name: 'Application Tracker' }).click();
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Application Tracker' }).click();
     await expect(page).toHaveURL(/\/tracker/);
     await page.getByTestId('theme-toggle').click();
     await expect(page.locator('html')).toHaveClass(/dark/);

@@ -85,6 +85,8 @@ Every integration is optional. The UI reports each one's real status under **Set
 | `GREENHOUSE_BOARDS`, `LEVER_COMPANIES`, `ASHBY_ORGS`, `SMARTRECRUITERS_COMPANIES` | Optional comma-separated lists that **replace** the company catalog for that ATS (`server/src/sources/catalog.ts`). |
 | `WORKDAY_SITES` | Optional `tenant:N:site` list replacing the Workday catalog, e.g. `salesforce:12:External_Career_Site`. |
 | `JOOBLE_API_KEY` | Optional free Jooble API key. |
+| `VITE_SUPPORT_EMAIL` | Optional. Support address shown in the site footer and Contact / Privacy pages. Hidden when not set. |
+| `VITE_LINKEDIN_URL`, `VITE_INSTAGRAM_URL`, `VITE_GITHUB_URL` | Optional `https://` links for the footer's social icons. Each icon is hidden when its variable is not set. `VITE_*` values are read at build time, so redeploy after changing them. |
 | `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | Free key from https://developer.adzuna.com/ (India: Bengaluru & Hyderabad) |
 | `JSEARCH_API_KEY` | RapidAPI key for JSearch (LinkedIn / Indeed / Naukri postings via Google for Jobs) |
 | `ENABLE_LIVE_SOURCES` | `false` disables all network sources (tests/offline) |

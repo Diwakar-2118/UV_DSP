@@ -3,6 +3,7 @@ export const NAV_LABELS = [
   'Find Jobs',
   'Daily Job Alerts',
   'AI Job Matching',
+  'Job Market Insights',
   'Interview Preparation',
   'AI Mock Interview',
   'Company Interview Questions',

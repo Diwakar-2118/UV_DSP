@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { BookOpen, ChevronRight, Database, Eye, EyeOff, ListChecks, MessagesSquare, Play, Search } from 'lucide-react';
 import { api } from '../lib/api';
@@ -53,6 +53,12 @@ export default function Prep() {
   const loc = useLocation() as { state?: { category?: string } };
   const { data, error, loading, reload } = useApi(() => api.get<{ categories: { category: string; topics: Topic[] }[] }>('/prep/topics'));
   const [cat, setCat] = useState(loc.state?.category ?? 'Manual Testing');
+  useEffect(() => {
+    if (loc.state?.category) {
+      setCat(loc.state.category);
+      setTopic(null);
+    }
+  }, [loc.state?.category]);
   const openPlayground = (query?: string, lesson?: string) => nav('/prep/sql-playground', { state: { query, lesson } });
   const [topic, setTopic] = useState<Topic | null>(null);
   const [search, setSearch] = useState('');
